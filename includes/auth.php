@@ -182,8 +182,9 @@ function role_home(string $role): string
     return match ($role) {
         'student' => base_path('student/dashboard.php'),
         'office_operator', 'office_incharge' => base_path('office/dashboard.php'),
-        'chairperson', 'registrar', 'management', 'super_admin'
+        'chairperson', 'registrar', 'management'
             => base_path('admin/overview.php'),
+        'super_admin' => base_path('admin/dashboard.php'),
         default => base_path('login.php'),
     };
 }

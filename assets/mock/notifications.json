@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "type": "assignment",
+    "message": "Ticket UFMS-2026-0004 was assigned to Examination Branch.",
+    "is_read": false,
+    "created_at": "2026-03-09T09:15:00+05:00"
+  },
+  {
+    "id": 2,
+    "type": "reminder",
+    "message": "Reminder: UFMS-2026-0002 is approaching its deadline.",
+    "is_read": false,
+    "created_at": "2026-03-09T10:02:00+05:00"
+  },
+  {
+    "id": 3,
+    "type": "response",
+    "message": "IT Services replied on UFMS-2026-0007.",
+    "is_read": true,
+    "created_at": "2026-03-08T16:40:00+05:00"
+  },
+  {
+    "id": 4,
+    "type": "escalation",
+    "message": "UFMS-2026-0001 was escalated to the office in-charge.",
+    "is_read": false,
+    "created_at": "2026-03-08T14:20:00+05:00"
+  },
+  {
+    "id": 5,
+    "type": "resolved",
+    "message": "UFMS-2026-0003 was marked resolved.",
+    "is_read": true,
+    "created_at": "2026-03-07T11:55:00+05:00"
+  },
+  {
+    "id": 6,
+    "type": "awaiting_student",
+    "message": "Additional information requested on UFMS-2026-0005.",
+    "is_read": false,
+    "created_at": "2026-03-07T09:30:00+05:00"
+  }
+]

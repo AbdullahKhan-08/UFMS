@@ -29,6 +29,7 @@ function layout_menu_items(string $role): array
             ['label' => 'Overview', 'href' => base_path('admin/overview.php')],
         ],
         'super_admin' => [
+            ['label' => 'Dashboard', 'href' => base_path('admin/dashboard.php')],
             ['label' => 'Overview', 'href' => base_path('admin/overview.php')],
             ['label' => 'Offices', 'href' => base_path('admin/offices.php')],
             ['label' => 'Categories', 'href' => base_path('admin/categories.php')],

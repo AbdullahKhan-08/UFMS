@@ -1,0 +1,52 @@
+{
+  "totals": 128,
+  "pending": 41,
+  "resolved": 74,
+  "overdue": 13,
+  "average_resolution_hours": 36.5,
+  "sla_compliance_percent": 87.2,
+  "offices": [
+    {
+      "name": "Examination Branch",
+      "total": 28,
+      "open": 9,
+      "overdue": 3,
+      "average_rating": 4.2
+    },
+    {
+      "name": "IT Services",
+      "total": 22,
+      "open": 7,
+      "overdue": 2,
+      "average_rating": 4.0
+    },
+    {
+      "name": "Registrar Office",
+      "total": 19,
+      "open": 6,
+      "overdue": 2,
+      "average_rating": 3.9
+    },
+    {
+      "name": "Treasurer / Finance Office",
+      "total": 17,
+      "open": 5,
+      "overdue": 2,
+      "average_rating": 4.1
+    },
+    {
+      "name": "Student Affairs",
+      "total": 24,
+      "open": 8,
+      "overdue": 3,
+      "average_rating": 3.8
+    },
+    {
+      "name": "Hostel Administration",
+      "total": 18,
+      "open": 6,
+      "overdue": 1,
+      "average_rating": 4.3
+    }
+  ]
+}

@@ -396,6 +396,13 @@ a:hover {
   font-size: 0.9rem;
 }
 
+.alert-success {
+  border-color: #b7e4c7;
+  background: #E8F8EF;
+  color: var(--success);
+  font-size: 0.9rem;
+}
+
 @media (min-width: 992px) {
   .ufms-shell {
     display: flex;
