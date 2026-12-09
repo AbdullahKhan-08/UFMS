@@ -36,17 +36,6 @@ function ticket_reference(int $ticketId, ?int $year = null): string
 }
 
 /**
- * Soft status badge: CSS class uses the DB code; text uses status_label().
- */
-function status_badge(string $code): string
-{
-    $safeCode = preg_replace('/[^a-z_]/', '', $code) ?? '';
-    return '<span class="badge-soft badge-status-' . e($safeCode) . '">'
-        . e(status_label($code))
-        . '</span>';
-}
-
-/**
  * Resolve the logged-in user's students.student_id (null if not a student row).
  */
 function current_student_id(): ?int
@@ -109,17 +98,6 @@ function sql_int_in(array $ids, string $prefix = 'id'): array
         'sql'    => $parts === [] ? 'NULL' : implode(',', $parts),
         'params' => $params,
     ];
-}
-
-/**
- * Soft priority badge (CSS class uses the DB code).
- */
-function priority_badge(string $code): string
-{
-    $safeCode = preg_replace('/[^a-z_]/', '', $code) ?? '';
-    return '<span class="badge-soft badge-priority-' . e($safeCode) . '">'
-        . e(ucfirst($code))
-        . '</span>';
 }
 
 /**

@@ -6,7 +6,6 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/layout.php';
-require_once __DIR__ . '/../includes/functions.php';
 
 require_role(['super_admin']);
 
@@ -106,7 +105,16 @@ $categories = $pdo->query(
      ORDER BY c.is_active DESC, c.category_name'
 )->fetchAll();
 
-page_start('Categories');
+$addCategoryBtn = '<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#categoryModal"'
+    . ' data-id="0" data-name="" data-office="" data-priority="normal">'
+    . '<i class="bi bi-plus-lg" aria-hidden="true"></i> Add category</button>';
+
+page_start('Categories', 'Query types routed to offices');
+page_header(
+    'Categories',
+    'Deactivated categories are hidden from the student submit form.',
+    $addCategoryBtn
+);
 ?>
 
 <?php if ($success !== null): ?>
@@ -120,60 +128,64 @@ page_start('Categories');
     </div>
 <?php endif; ?>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <p class="text-muted mb-0">Deactivated categories are hidden from the student submit form.</p>
-    <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#categoryModal"
-            data-id="0" data-name="" data-office="" data-priority="normal">Add category</button>
-</div>
-
 <div class="ufms-card p-3">
-    <div class="table-responsive">
-        <table class="table-ufms">
-            <thead>
-            <tr>
-                <th>Name</th>
-                <th>Office</th>
-                <th>Default priority</th>
-                <th>Active</th>
-                <th></th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($categories as $cat): ?>
+    <?php if ($categories === []): ?>
+        <?= empty_state('bi-tags', 'No categories yet', 'Add a category and assign it to an office.') ?>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table-ufms">
+                <thead>
                 <tr>
-                    <td><?= e($cat['category_name']) ?></td>
-                    <td><?= e($cat['office_name']) ?></td>
-                    <td><?= priority_badge($cat['default_priority']) ?></td>
-                    <td><?= (int) $cat['is_active'] === 1 ? 'Yes' : 'No' ?></td>
-                    <td class="text-nowrap">
-                        <button class="btn btn-outline-secondary btn-sm" type="button"
-                                data-bs-toggle="modal" data-bs-target="#categoryModal"
-                                data-id="<?= (int) $cat['category_id'] ?>"
-                                data-name="<?= e($cat['category_name']) ?>"
-                                data-office="<?= (int) $cat['office_id'] ?>"
-                                data-priority="<?= e($cat['default_priority']) ?>">Edit</button>
-                        <?php if ((int) $cat['is_active'] === 1): ?>
-                            <form class="d-inline" method="post" action="<?= e(base_path('admin/categories.php')) ?>"
-                                  onsubmit="return confirm('Deactivate this category?');">
-                                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-                                <input type="hidden" name="action" value="deactivate">
-                                <input type="hidden" name="category_id" value="<?= (int) $cat['category_id'] ?>">
-                                <button class="btn btn-outline-danger btn-sm" type="submit">Deactivate</button>
-                            </form>
-                        <?php else: ?>
-                            <form class="d-inline" method="post" action="<?= e(base_path('admin/categories.php')) ?>">
-                                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-                                <input type="hidden" name="action" value="activate">
-                                <input type="hidden" name="category_id" value="<?= (int) $cat['category_id'] ?>">
-                                <button class="btn btn-outline-primary btn-sm" type="submit">Activate</button>
-                            </form>
-                        <?php endif; ?>
-                    </td>
+                    <th>Name</th>
+                    <th>Office</th>
+                    <th>Default priority</th>
+                    <th>Status</th>
+                    <th></th>
                 </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                <?php foreach ($categories as $cat): ?>
+                    <tr>
+                        <td><?= e($cat['category_name']) ?></td>
+                        <td><?= e($cat['office_name']) ?></td>
+                        <td><?= priority_badge($cat['default_priority']) ?></td>
+                        <td><?= active_badge((int) $cat['is_active'] === 1) ?></td>
+                        <td class="text-end text-nowrap">
+                            <button class="btn-icon-action" type="button" title="Edit"
+                                    data-bs-toggle="modal" data-bs-target="#categoryModal"
+                                    data-id="<?= (int) $cat['category_id'] ?>"
+                                    data-name="<?= e($cat['category_name']) ?>"
+                                    data-office="<?= (int) $cat['office_id'] ?>"
+                                    data-priority="<?= e($cat['default_priority']) ?>">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </button>
+                            <?php if ((int) $cat['is_active'] === 1): ?>
+                                <form class="d-inline" method="post" action="<?= e(base_path('admin/categories.php')) ?>"
+                                      onsubmit="return confirm('Deactivate this category?');">
+                                    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                                    <input type="hidden" name="action" value="deactivate">
+                                    <input type="hidden" name="category_id" value="<?= (int) $cat['category_id'] ?>">
+                                    <button class="btn-icon-action danger" type="submit" title="Deactivate">
+                                        <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <form class="d-inline" method="post" action="<?= e(base_path('admin/categories.php')) ?>">
+                                    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                                    <input type="hidden" name="action" value="activate">
+                                    <input type="hidden" name="category_id" value="<?= (int) $cat['category_id'] ?>">
+                                    <button class="btn-icon-action" type="submit" title="Activate">
+                                        <i class="bi bi-check2" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 </div>
 
 <div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true">

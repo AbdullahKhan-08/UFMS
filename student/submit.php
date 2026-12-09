@@ -6,7 +6,6 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/layout.php';
-require_once __DIR__ . '/../includes/functions.php';
 
 require_role(['student']);
 
@@ -241,69 +240,119 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-page_start('Submit query');
+page_start('Submit query', 'Send a request to the right university office');
 ?>
 
-<div class="ufms-card p-3" style="max-width: 720px;">
-    <?php if ($errors !== []): ?>
-        <div class="alert alert-danger py-2" role="alert">
-            <ul class="mb-0 ps-3">
-                <?php foreach ($errors as $err): ?>
-                    <li><?= e($err) ?></li>
-                <?php endforeach; ?>
-            </ul>
+<?php if ($errors !== []): ?>
+    <div class="alert alert-danger py-2" role="alert">
+        <ul class="mb-0 ps-3">
+            <?php foreach ($errors as $err): ?>
+                <li><?= e($err) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="ufms-card p-3 p-md-4">
+            <form method="post" enctype="multipart/form-data" id="submitQueryForm" novalidate
+                  action="<?= e(base_path('student/submit.php')) ?>">
+                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+
+                <div class="mb-3">
+                    <label class="form-label" for="category_id">Category</label>
+                    <select class="form-select" id="category_id" name="category_id" required>
+                        <option value="">Select a category</option>
+                        <?php foreach ($categories as $cat): ?>
+                            <option value="<?= (int) $cat['category_id'] ?>"
+                                <?= (string) $cat['category_id'] === $form['category_id'] ? 'selected' : '' ?>>
+                                <?= e($cat['category_name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="subject">Subject</label>
+                    <input class="form-control" type="text" id="subject" name="subject" required maxlength="200"
+                           value="<?= e($form['subject']) ?>">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="6" required><?= e($form['description']) ?></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="attachment">Attachment (optional)</label>
+                    <label class="upload-zone" id="uploadZone" for="attachment">
+                        <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                        <div class="upload-zone-title">Drop a file or click to browse</div>
+                        <div class="upload-zone-text">PDF, JPG or PNG — max 5 MB</div>
+                        <div class="upload-zone-text mt-2" id="uploadFileName"></div>
+                    </label>
+                    <input class="visually-hidden" type="file" id="attachment" name="attachment"
+                           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                </div>
+
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-send" aria-hidden="true"></i> Submit query
+                </button>
+            </form>
         </div>
-    <?php endif; ?>
-
-    <form method="post" enctype="multipart/form-data" id="submitQueryForm" novalidate
-          action="<?= e(base_path('student/submit.php')) ?>">
-        <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-
-        <div class="mb-3">
-            <label class="form-label" for="category_id">Category</label>
-            <select class="form-select" id="category_id" name="category_id" required>
-                <option value="">Select a category</option>
-                <?php foreach ($categories as $cat): ?>
-                    <option value="<?= (int) $cat['category_id'] ?>"
-                        <?= (string) $cat['category_id'] === $form['category_id'] ? 'selected' : '' ?>>
-                        <?= e($cat['category_name']) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
+    </div>
+    <div class="col-lg-5">
+        <div class="ufms-card p-3 p-md-4">
+            <h2 class="h6 mb-3">How it works</h2>
+            <div class="how-step">
+                <span class="how-ico"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+                <div>
+                    <strong>You submit</strong>
+                    <div class="text-muted small">Describe your request and attach evidence if needed.</div>
+                </div>
+            </div>
+            <div class="how-step">
+                <span class="how-ico"><i class="bi bi-building" aria-hidden="true"></i></span>
+                <div>
+                    <strong>The right office gets it</strong>
+                    <div class="text-muted small">UFMS routes the query by category automatically.</div>
+                </div>
+            </div>
+            <div class="how-step">
+                <span class="how-ico"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <div>
+                    <strong>You track it here</strong>
+                    <div class="text-muted small">Follow progress with your reference number.</div>
+                </div>
+            </div>
         </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="subject">Subject</label>
-            <input class="form-control" type="text" id="subject" name="subject" required maxlength="200"
-                   value="<?= e($form['subject']) ?>">
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="description">Description</label>
-            <textarea class="form-control" id="description" name="description" rows="5" required><?= e($form['description']) ?></textarea>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="attachment">Attachment (optional)</label>
-            <input class="form-control" type="file" id="attachment" name="attachment"
-                   accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
-            <div class="form-text">PDF, JPG or PNG — max 5 MB.</div>
-        </div>
-
-        <button class="btn btn-primary" type="submit">Submit query</button>
-    </form>
+    </div>
 </div>
 
 <script>
 (function () {
     var form = document.getElementById('submitQueryForm');
-    if (!form) return;
+    var attachment = document.getElementById('attachment');
+    var zone = document.getElementById('uploadZone');
+    var nameEl = document.getElementById('uploadFileName');
+    if (!form || !attachment) return;
+
+    attachment.addEventListener('change', function () {
+        var file = attachment.files && attachment.files[0];
+        if (file) {
+            zone.classList.add('has-file');
+            nameEl.textContent = file.name;
+        } else {
+            zone.classList.remove('has-file');
+            nameEl.textContent = '';
+        }
+    });
 
     form.addEventListener('submit', function (event) {
         var category = document.getElementById('category_id');
         var subject = document.getElementById('subject');
         var description = document.getElementById('description');
-        var attachment = document.getElementById('attachment');
         var messages = [];
 
         if (!category.value) messages.push('Please select a category.');

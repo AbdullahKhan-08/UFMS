@@ -6,7 +6,6 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/layout.php';
-require_once __DIR__ . '/../includes/functions.php';
 
 require_role(['super_admin']);
 
@@ -103,7 +102,11 @@ $users = $pdo->query(
      ORDER BY u.is_active DESC, u.name'
 )->fetchAll();
 
-page_start('Users');
+$createUserBtn = '<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#userModal">'
+    . '<i class="bi bi-plus-lg" aria-hidden="true"></i> Create staff account</button>';
+
+page_start('Users', 'Staff and leadership accounts');
+page_header('Users', 'Deactivated users cannot sign in.', $createUserBtn);
 ?>
 
 <?php if ($success !== null): ?>
@@ -117,57 +120,58 @@ page_start('Users');
     </div>
 <?php endif; ?>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <p class="text-muted mb-0">Deactivated users cannot sign in.</p>
-    <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#userModal">
-        Create staff account
-    </button>
-</div>
-
 <div class="ufms-card p-3">
-    <div class="table-responsive">
-        <table class="table-ufms">
-            <thead>
-            <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Active</th>
-                <th></th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($users as $user): ?>
+    <?php if ($users === []): ?>
+        <?= empty_state('bi-people', 'No users yet', 'Create a staff account to get started.') ?>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table-ufms">
+                <thead>
                 <tr>
-                    <td><?= e($user['name']) ?></td>
-                    <td><?= e($user['email']) ?></td>
-                    <td><code><?= e($user['role_name']) ?></code></td>
-                    <td><?= (int) $user['is_active'] === 1 ? 'Yes' : 'No' ?></td>
-                    <td class="text-nowrap">
-                        <?php if ((int) $user['user_id'] === (int) $me['user_id']): ?>
-                            <span class="text-muted small">You</span>
-                        <?php elseif ((int) $user['is_active'] === 1): ?>
-                            <form class="d-inline" method="post" action="<?= e(base_path('admin/users.php')) ?>"
-                                  onsubmit="return confirm('Deactivate this user?');">
-                                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-                                <input type="hidden" name="action" value="deactivate">
-                                <input type="hidden" name="user_id" value="<?= (int) $user['user_id'] ?>">
-                                <button class="btn btn-outline-danger btn-sm" type="submit">Deactivate</button>
-                            </form>
-                        <?php else: ?>
-                            <form class="d-inline" method="post" action="<?= e(base_path('admin/users.php')) ?>">
-                                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-                                <input type="hidden" name="action" value="activate">
-                                <input type="hidden" name="user_id" value="<?= (int) $user['user_id'] ?>">
-                                <button class="btn btn-outline-primary btn-sm" type="submit">Activate</button>
-                            </form>
-                        <?php endif; ?>
-                    </td>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th></th>
                 </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                <?php foreach ($users as $user): ?>
+                    <tr>
+                        <td><?= e($user['name']) ?></td>
+                        <td><?= e($user['email']) ?></td>
+                        <td><?= e(role_label($user['role_name'])) ?></td>
+                        <td><?= active_badge((int) $user['is_active'] === 1) ?></td>
+                        <td class="text-end text-nowrap">
+                            <?php if ((int) $user['user_id'] === (int) $me['user_id']): ?>
+                                <span class="text-muted small">You</span>
+                            <?php elseif ((int) $user['is_active'] === 1): ?>
+                                <form class="d-inline" method="post" action="<?= e(base_path('admin/users.php')) ?>"
+                                      onsubmit="return confirm('Deactivate this user?');">
+                                    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                                    <input type="hidden" name="action" value="deactivate">
+                                    <input type="hidden" name="user_id" value="<?= (int) $user['user_id'] ?>">
+                                    <button class="btn-icon-action danger" type="submit" title="Deactivate">
+                                        <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <form class="d-inline" method="post" action="<?= e(base_path('admin/users.php')) ?>">
+                                    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                                    <input type="hidden" name="action" value="activate">
+                                    <input type="hidden" name="user_id" value="<?= (int) $user['user_id'] ?>">
+                                    <button class="btn-icon-action" type="submit" title="Activate">
+                                        <i class="bi bi-check2" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 </div>
 
 <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">

@@ -6,7 +6,6 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/layout.php';
-require_once __DIR__ . '/../includes/functions.php';
 
 require_role(['super_admin']);
 
@@ -189,7 +188,12 @@ while ($row = $staffStmt->fetch()) {
     $staffByOffice[(int) $row['office_id']][] = $row;
 }
 
-page_start('Offices');
+$addOfficeBtn = '<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#officeModal"'
+    . ' data-id="0" data-name="" data-email="" data-head="" data-default="0">'
+    . '<i class="bi bi-plus-lg" aria-hidden="true"></i> Add office</button>';
+
+page_start('Offices', 'Facilitation units and staff');
+page_header('Offices', 'Only one office can be the default fallback.', $addOfficeBtn);
 ?>
 
 <?php if ($success !== null): ?>
@@ -203,63 +207,69 @@ page_start('Offices');
     </div>
 <?php endif; ?>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <p class="text-muted mb-0">Only one office can be the default fallback.</p>
-    <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#officeModal"
-            data-id="0" data-name="" data-email="" data-head="" data-default="0">Add office</button>
-</div>
+<?php if ($offices === []): ?>
+    <div class="ufms-card p-3">
+        <?= empty_state('bi-building', 'No offices yet', 'Add an office to route queries and assign staff.') ?>
+    </div>
+<?php endif; ?>
 
 <?php foreach ($offices as $office): ?>
     <?php $oid = (int) $office['office_id']; ?>
     <div class="ufms-card p-3 mb-3" id="office-<?= $oid ?>">
-        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
-            <div>
-                <strong><?= e($office['office_name']) ?></strong>
-                <?php if ((int) $office['is_default'] === 1): ?>
-                    <span class="badge-soft badge-status-assigned">Default</span>
-                <?php endif; ?>
-                <?php if ((int) $office['is_active'] !== 1): ?>
-                    <span class="badge-soft badge-status-closed">Inactive</span>
-                <?php endif; ?>
-                <div class="small text-muted">
+        <div class="content-header mb-3">
+            <div class="content-header-text">
+                <h3 class="content-header-title h5 mb-1">
+                    <?= e($office['office_name']) ?>
+                    <?php if ((int) $office['is_default'] === 1): ?>
+                        <span class="badge-soft badge-status-assigned ms-1">Default</span>
+                    <?php endif; ?>
+                </h3>
+                <p class="content-header-sub mb-0">
                     <?= e($office['email'] ?: 'No email') ?>
                     · Head: <?= e($office['head_name'] ?: '—') ?>
                     · Staff: <?= (int) $office['staff_count'] ?>
-                </div>
+                </p>
             </div>
-            <div class="text-nowrap">
-                <button class="btn btn-outline-secondary btn-sm" type="button"
+            <div class="content-header-actions d-flex align-items-center gap-1 flex-wrap">
+                <?= active_badge((int) $office['is_active'] === 1) ?>
+                <button class="btn-icon-action" type="button" title="Edit"
                         data-bs-toggle="modal" data-bs-target="#officeModal"
                         data-id="<?= $oid ?>"
                         data-name="<?= e($office['office_name']) ?>"
                         data-email="<?= e((string) $office['email']) ?>"
                         data-head="<?= (int) ($office['office_head_id'] ?? 0) ?>"
-                        data-default="<?= (int) $office['is_default'] ?>">Edit</button>
+                        data-default="<?= (int) $office['is_default'] ?>">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                </button>
                 <?php if ((int) $office['is_active'] === 1): ?>
                     <form class="d-inline" method="post" action="<?= e(base_path('admin/offices.php')) ?>"
                           onsubmit="return confirm('Deactivate this office?');">
                         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="deactivate_office">
                         <input type="hidden" name="office_id" value="<?= $oid ?>">
-                        <button class="btn btn-outline-danger btn-sm" type="submit">Deactivate</button>
+                        <button class="btn-icon-action danger" type="submit" title="Deactivate">
+                            <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                        </button>
                     </form>
                 <?php else: ?>
                     <form class="d-inline" method="post" action="<?= e(base_path('admin/offices.php')) ?>">
                         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="activate_office">
                         <input type="hidden" name="office_id" value="<?= $oid ?>">
-                        <button class="btn btn-outline-primary btn-sm" type="submit">Activate</button>
+                        <button class="btn-icon-action" type="submit" title="Activate">
+                            <i class="bi bi-check2" aria-hidden="true"></i>
+                        </button>
                     </form>
                 <?php endif; ?>
             </div>
         </div>
 
-        <h3 class="h6">Staff</h3>
+        <h4 class="h6 text-muted text-uppercase small mb-2">Staff</h4>
         <?php $staff = $staffByOffice[$oid] ?? []; ?>
         <?php if ($staff === []): ?>
-            <p class="text-muted small">No staff assigned.</p>
+            <?= empty_state('bi-person-badge', 'No staff assigned', 'Add an operator or in-charge below.') ?>
         <?php else: ?>
-            <div class="table-responsive mb-2">
+            <div class="table-responsive mb-3">
                 <table class="table-ufms">
                     <thead>
                     <tr>
@@ -275,27 +285,31 @@ page_start('Offices');
                             <td><?= e($member['name']) ?></td>
                             <td><?= e($member['email']) ?></td>
                             <td>
-                                <form class="d-flex gap-1 align-items-center" method="post"
+                                <form class="d-flex gap-2 align-items-center flex-wrap" method="post"
                                       action="<?= e(base_path('admin/offices.php')) ?>">
                                     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="action" value="update_staff_role">
                                     <input type="hidden" name="office_id" value="<?= $oid ?>">
                                     <input type="hidden" name="user_id" value="<?= (int) $member['user_id'] ?>">
-                                    <select class="form-select form-select-sm" name="staff_role" style="width: auto;">
+                                    <select class="form-select form-select-sm" name="staff_role" style="max-width: 10rem;">
                                         <option value="operator" <?= $member['staff_role'] === 'operator' ? 'selected' : '' ?>>operator</option>
                                         <option value="incharge" <?= $member['staff_role'] === 'incharge' ? 'selected' : '' ?>>incharge</option>
                                     </select>
-                                    <button class="btn btn-outline-secondary btn-sm" type="submit">Save</button>
+                                    <button class="btn-icon-action" type="submit" title="Save role">
+                                        <i class="bi bi-check2" aria-hidden="true"></i>
+                                    </button>
                                 </form>
                             </td>
-                            <td>
-                                <form method="post" action="<?= e(base_path('admin/offices.php')) ?>"
+                            <td class="text-end">
+                                <form class="d-inline" method="post" action="<?= e(base_path('admin/offices.php')) ?>"
                                       onsubmit="return confirm('Remove this staff member?');">
                                     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                     <input type="hidden" name="action" value="remove_staff">
                                     <input type="hidden" name="office_id" value="<?= $oid ?>">
                                     <input type="hidden" name="user_id" value="<?= (int) $member['user_id'] ?>">
-                                    <button class="btn btn-outline-danger btn-sm" type="submit">Remove</button>
+                                    <button class="btn-icon-action danger" type="submit" title="Remove">
+                                        <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                                    </button>
                                 </form>
                             </td>
                         </tr>
@@ -305,13 +319,14 @@ page_start('Offices');
             </div>
         <?php endif; ?>
 
-        <form class="row g-2 align-items-end" method="post" action="<?= e(base_path('admin/offices.php')) ?>">
+        <form class="row g-2 align-items-end border-top pt-3" method="post"
+              action="<?= e(base_path('admin/offices.php')) ?>">
             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="action" value="add_staff">
             <input type="hidden" name="office_id" value="<?= $oid ?>">
             <div class="col-md-6">
                 <label class="form-label">Add staff</label>
-                <select class="form-select form-select-sm" name="user_id" required>
+                <select class="form-select" name="user_id" required>
                     <option value="">Select user</option>
                     <?php foreach ($staffCandidates as $cand): ?>
                         <option value="<?= (int) $cand['user_id'] ?>">
@@ -322,13 +337,15 @@ page_start('Offices');
             </div>
             <div class="col-md-3">
                 <label class="form-label">Staff role</label>
-                <select class="form-select form-select-sm" name="staff_role" required>
+                <select class="form-select" name="staff_role" required>
                     <option value="operator">operator</option>
                     <option value="incharge">incharge</option>
                 </select>
             </div>
             <div class="col-md-3">
-                <button class="btn btn-primary btn-sm w-100" type="submit">Add</button>
+                <button class="btn btn-primary w-100" type="submit">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add
+                </button>
             </div>
         </form>
     </div>
