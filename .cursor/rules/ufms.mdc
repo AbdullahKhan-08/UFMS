@@ -1,0 +1,39 @@
+---
+description: UFMS project stack, structure, security, and coding rules
+alwaysApply: true
+---
+
+# UFMS — University Facilitation Management System
+
+## Stack
+
+- PHP 8+ only: no framework, no Composer packages
+- MySQL 8 via PDO; HTML5, CSS3, Bootstrap 5 (CDN), vanilla JS
+- Chart.js only when a prompt asks for it
+- Runs on XAMPP at `http://localhost/ufms/`
+
+## Folders
+
+`config/`, `database/`, `includes/`, `student/`, `office/`, `admin/`, `api/`, `cron/`, `assets/css`, `assets/js`, `assets/img`, `assets/mock`, `uploads/`, `docs/`
+
+Root: `index.php`, `login.php`, `logout.php`, `setup.php`
+
+## Security
+
+- Prepared statements only (PDO)
+- `password_hash` / `password_verify`; `session_regenerate_id` at login
+- `htmlspecialchars` on every output
+- CSRF on every POST form and API call: field name `csrf`; layout also prints `<meta name="csrf" content="...">` for JS
+- `require_role()` at the top of every page
+- Uploads: pdf/jpg/png only, max 5 MB, random names under `uploads/`
+
+## Style
+
+- Small readable functions; comments explain why; no unused code
+- UI follows tokens in `assets/css/theme.css`: compact, clean, 14px base font
+
+## Scope discipline
+
+- Do only what the current prompt asks
+- Never touch or create tables: `office_escalation_levels`, `escalations`, `feedback`, `notifications` (added later by others)
+- At the end of each task, list files created or changed
