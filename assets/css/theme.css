@@ -281,6 +281,23 @@ a:hover {
   }
 }
 
+/* —— Internal office notes —— */
+.response-internal {
+  background: #FFF9E6;
+  border: 1px solid #F0E2B8;
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.response-public {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.5rem;
+  background: var(--surface);
+}
+
 /* —— History timeline —— */
 .timeline {
   list-style: none;

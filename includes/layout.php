@@ -22,8 +22,8 @@ function layout_menu_items(string $role): array
             ['label' => 'Track query', 'href' => base_path('student/track.php')],
         ],
         'office_operator', 'office_incharge' => [
-            ['label' => 'Dashboard', 'href' => base_path('office/index.php')],
-            ['label' => 'Queries', 'href' => base_path('office/queries.php')],
+            ['label' => 'Dashboard', 'href' => base_path('office/dashboard.php')],
+            ['label' => 'Queries', 'href' => base_path('office/tickets.php')],
         ],
         'chairperson', 'registrar', 'management' => [
             ['label' => 'Overview', 'href' => base_path('admin/overview.php')],

@@ -66,6 +66,78 @@ function current_student_id(): ?int
 }
 
 /**
+ * Office IDs the logged-in staff member belongs to (office_staff).
+ *
+ * @return list<int>
+ */
+function current_office_ids(): array
+{
+    $user = current_user();
+    if ($user === null) {
+        return [];
+    }
+
+    $stmt = db()->prepare(
+        'SELECT office_id FROM office_staff WHERE user_id = :user_id'
+    );
+    $stmt->execute([':user_id' => $user['user_id']]);
+
+    $ids = [];
+    while ($row = $stmt->fetch()) {
+        $ids[] = (int) $row['office_id'];
+    }
+    return $ids;
+}
+
+/**
+ * Build named placeholders for an IN (...) list of integers.
+ *
+ * @param list<int> $ids
+ * @return array{sql:string,params:array<string,int>}
+ */
+function sql_int_in(array $ids, string $prefix = 'id'): array
+{
+    $params = [];
+    $parts = [];
+    foreach (array_values($ids) as $i => $id) {
+        $key = ':' . $prefix . $i;
+        $parts[] = $key;
+        $params[$key] = (int) $id;
+    }
+
+    return [
+        'sql'    => $parts === [] ? 'NULL' : implode(',', $parts),
+        'params' => $params,
+    ];
+}
+
+/**
+ * Soft priority badge (CSS class uses the DB code).
+ */
+function priority_badge(string $code): string
+{
+    $safeCode = preg_replace('/[^a-z_]/', '', $code) ?? '';
+    return '<span class="badge-soft badge-priority-' . e($safeCode) . '">'
+        . e(ucfirst($code))
+        . '</span>';
+}
+
+/**
+ * Priority filter options (DB code => label).
+ *
+ * @return array<string, string>
+ */
+function priority_filter_options(): array
+{
+    return [
+        'critical' => 'Critical',
+        'high'     => 'High',
+        'normal'   => 'Normal',
+        'low'      => 'Low',
+    ];
+}
+
+/**
  * Status codes available for student filters (value = DB code, label = screen).
  *
  * @return array<string, string>
